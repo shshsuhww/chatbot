@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Website — BotForge Widget Test</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #f8f9fb; color: #1a1a2e; }
+header { background: white; padding: 16px 48px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-weight: 800; font-size: 20px; color: #7c5cfc; }
+nav a { margin-left: 24px; color: #666; text-decoration: none; font-size: 14px; }
+nav a:hover { color: #7c5cfc; }
+.hero { text-align: center; padding: 80px 24px; }
+.hero h1 { font-size: 48px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+.hero h1 span { color: #7c5cfc; }
+.hero p { font-size: 18px; color: #666; max-width: 520px; margin: 0 auto 32px; }
+.btn { display: inline-block; padding: 12px 28px; background: #7c5cfc; color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; transition: all .15s; }
+.btn:hover { background: #6d4ee8; }
+.features { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; max-width: 900px; margin: 60px auto; padding: 0 24px; }
+.feature-card { background: white; border-radius: 12px; padding: 24px; border: 1px solid #e5e7eb; }
+.feature-icon { font-size: 32px; margin-bottom: 12px; }
+.feature-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.feature-desc { font-size: 13px; color: #666; line-height: 1.6; }
+.note { text-align: center; padding: 20px; font-size: 13px; color: #999; }
+.note strong { color: #7c5cfc; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ DemoShop</div>
+  <nav>
+    <a href="#">Produkte</a>
+    <a href="#">Preise</a>
+    <a href="#">Support</a>
+    <a href="#">Login</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Willkommen bei<br><span>DemoShop</span></h1>
+  <p>Eine Beispiel-Website, um das BotForge Chat-Widget in Aktion zu zeigen. Klicke auf den Chat-Button unten rechts! 👇</p>
+  <a href="#" class="btn">Produkte entdecken</a>
+</div>
+
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">🚀</div>
+    <div class="feature-title">Schnelle Lieferung</div>
+    <div class="feature-desc">Alle Bestellungen werden innerhalb von 24 Stunden versandt.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔒</div>
+    <div class="feature-title">Sichere Zahlung</div>
+    <div class="feature-desc">SSL-verschlüsselt, alle gängigen Zahlungsmethoden akzeptiert.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">↩️</div>
+    <div class="feature-title">30 Tage Rückgabe</div>
+    <div class="feature-desc">Nicht zufrieden? Kein Problem — einfache Rückgabe garantiert.</div>
+  </div>
+</div>
+
+<div class="note">
+  👆 Das Chat-Widget unten rechts ist ein eingebetteter <strong>BotForge</strong>-Bot.<br>
+  Dieser Embed-Code wurde im BotForge Admin-Dashboard generiert.
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!--  BOTFORGE EMBED CODE — kopiere dies in deine Website  -->
+<!-- ════════════════════════════════════════════ -->
+<script>
+  window.BotForgeConfig = {
+    botId:        "bot_support_abc123",
+    primaryColor: "#7c5cfc",
+    position:     "bottom-right",
+    title:        "DemoShop Support",
+    avatar:       "🎯",
+    greeting:     "Hallo! Ich bin der DemoShop-Assistent. Wie kann ich dir helfen? 😊",
+    showBranding: true,
+    // In production: apiBase: "https://api.botforge.io"
+  };
+</script>
+<script src="widget.js"></script>
+<!-- ════════════════════════════════════════════ -->
+
+</body>
+</html>

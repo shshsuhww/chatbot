@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotForge — AI Chatbot Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #1a1a24;
+  --surface3: #22222f;
+  --border: #2a2a38;
+  --accent: #7c5cfc;
+  --accent2: #a78bfa;
+  --accent-glow: rgba(124,92,252,0.2);
+  --green: #22c55e;
+  --orange: #f97316;
+  --red: #ef4444;
+  --text: #f0f0f8;
+  --text2: #9090a8;
+  --text3: #5a5a6e;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --r: 12px;
+  --r-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform .3s ease;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), #c084fc);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 18px;
+  letter-spacing: -0.5px;
+}
+
+.logo-text span { color: var(--accent2); }
+
+.nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+  color: var(--text3); text-transform: uppercase;
+  padding: 0 8px 8px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--r-sm);
+  color: var(--text2); cursor: pointer;
+  transition: all .15s; font-weight: 400;
+  margin-bottom: 2px; text-decoration: none;
+  font-size: 13.5px;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-glow); color: var(--accent2); font-weight: 500; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.nav-divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+.sidebar-bottom {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background .15s;
+}
+.user-card:hover { background: var(--surface2); }
+
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #c084fc);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: white;
+  flex-shrink: 0;
+}
+
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.user-plan { font-size: 11px; color: var(--accent2); }
+
+/* ── Main Content ── */
+.main { margin-left: 240px; min-height: 100vh; }
+
+.topbar {
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+  position: sticky; top: 0; z-index: 50;
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+.btn {
+  padding: 8px 16px; border-radius: var(--r-sm);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: #6d4ee8; box-shadow: 0 0 20px var(--accent-glow); }
+
+.btn-ghost {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+
+.content { padding: 28px 32px; }
+
+/* ── Stats Row ── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s;
+}
+.stat-card:hover { border-color: var(--accent); }
+
+.stat-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.stat-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 6px; }
+.stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+.stat-change { font-size: 11px; color: var(--green); margin-top: 4px; }
+.stat-change.down { color: var(--red); }
+
+.stat-icon {
+  position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 32px; opacity: 0.08;
+}
+
+/* ── Bot Grid ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+}
+
+.bots-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+
+.bot-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+  cursor: pointer; transition: all .2s;
+  position: relative; overflow: hidden;
+}
+
+.bot-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--accent);
+}
+
+.bot-card-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 14px;
+}
+
+.bot-avatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+.bot-status {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 8px; border-radius: 20px;
+}
+.bot-status.active { background: rgba(34,197,94,0.12); color: var(--green); }
+.bot-status.inactive { background: rgba(239,68,68,0.12); color: var(--red); }
+.bot-status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.bot-name {
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  margin-bottom: 3px;
+}
+.bot-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 16px; }
+
+.bot-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 16px;
+}
+
+.bot-stat {
+  background: var(--surface2);
+  border-radius: var(--r-sm); padding: 8px;
+  text-align: center;
+}
+.bot-stat-value { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.bot-stat-label { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.bot-card-footer {
+  display: flex; gap: 8px;
+}
+
+/* ── Create Bot Card ── */
+.create-bot-card {
+  background: transparent;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r); padding: 20px;
+  cursor: pointer; transition: all .2s;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 200px; gap: 10px;
+  color: var(--text3);
+}
+.create-bot-card:hover {
+  border-color: var(--accent);
+  color: var(--accent2);
+  background: var(--accent-glow);
+}
+
+.create-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  border: 1.5px dashed currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; transition: transform .2s;
+}
+.create-bot-card:hover .create-icon { transform: scale(1.1); }
+
+/* ── Activity Feed ── */
+.activity-feed {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+
+.activity-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.activity-item {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  transition: background .15s;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-item:hover { background: var(--surface2); }
+
+.activity-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+}
+.activity-dot.info { background: #38bdf8; }
+.activity-dot.warn { background: var(--orange); }
+
+.activity-text { flex: 1; font-size: 13px; }
+.activity-text strong { color: var(--text); font-weight: 500; }
+.activity-time { font-size: 11px; color: var(--text3); }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; width: 640px; max-width: 94vw;
+  max-height: 90vh; overflow-y: auto;
+  transform: scale(0.95) translateY(10px);
+  transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+.modal-header {
+  padding: 24px 24px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-title {
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+}
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--surface2); border: none;
+  color: var(--text2); cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+
+.modal-body { padding: 0 24px 24px; }
+
+/* ── Form Elements ── */
+.form-group { margin-bottom: 18px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 9px 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text);
+  font-family: var(--font-body); font-size: 13px;
+  transition: border-color .15s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-select { cursor: pointer; }
+.form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: none; }
+
+.toggle-info .toggle-label { font-size: 13px; font-weight: 500; }
+.toggle-info .toggle-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+.toggle {
+  position: relative; width: 40px; height: 22px;
+  flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--surface3); border-radius: 11px;
+  cursor: pointer; transition: .2s;
+}
+.toggle-slider:before {
+  content: ''; position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; top: 3px;
+  background: white; border-radius: 50%;
+  transition: .2s;
+}
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex; gap: 2px;
+  background: var(--surface2); padding: 3px;
+  border-radius: 8px; margin-bottom: 20px;
+}
+.tab {
+  flex: 1; padding: 7px 12px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  color: var(--text2); transition: all .15s; text-align: center;
+  border: none; background: none; font-family: var(--font-body);
+}
+.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+
+/* ── Embed Code ── */
+.code-block {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 14px;
+  font-family: 'Courier New', monospace; font-size: 11.5px;
+  color: #a78bfa; line-height: 1.7;
+  word-break: break-all; position: relative;
+  margin-bottom: 10px;
+}
+.code-copy {
+  position: absolute; top: 8px; right: 8px;
+}
+
+/* ── Tag ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 500; background: var(--surface3);
+  color: var(--text2);
+}
+
+/* ── Emoji Picker ── */
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  gap: 4px; padding: 12px;
+  background: var(--surface2); border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+}
+.emoji-btn {
+  padding: 6px; border-radius: 6px; cursor: pointer;
+  font-size: 20px; background: none; border: none;
+  transition: background .15s; text-align: center;
+}
+.emoji-btn:hover { background: var(--surface3); }
+.emoji-btn.selected { background: var(--accent-glow); }
+
+/* ── Bot Detail View ── */
+.bot-detail { display: none; }
+.bot-detail.visible { display: block; }
+
+.bot-detail-header {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.bot-detail-avatar {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.bot-detail-info h1 {
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+}
+.bot-detail-info p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+.detail-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+}
+.detail-card-title {
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── Chat Preview ── */
+.chat-preview {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+
+.chat-preview-header {
+  padding: 12px 16px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.chat-preview-title { font-size: 13px; font-weight: 600; }
+
+.chat-messages {
+  padding: 16px; display: flex; flex-direction: column;
+  gap: 10px; min-height: 200px; max-height: 300px; overflow-y: auto;
+}
+
+.chat-msg {
+  max-width: 75%; padding: 9px 12px;
+  border-radius: 12px; font-size: 13px; line-height: 1.5;
+}
+.chat-msg.bot {
+  background: var(--surface2); border: 1px solid var(--border);
+  align-self: flex-start; border-bottom-left-radius: 4px;
+}
+.chat-msg.user {
+  background: var(--accent); color: white;
+  align-self: flex-end; border-bottom-right-radius: 4px;
+}
+
+.chat-input-row {
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.chat-input-row input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 7px 14px; color: var(--text);
+  font-family: var(--font-body); font-size: 13px; outline: none;
+}
+.chat-input-row input:focus { border-color: var(--accent); }
+.chat-send {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); border: none; cursor: pointer;
+  color: white; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.chat-send:hover { background: #6d4ee8; }
+
+/* ── Notification Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface); border: 1px solid var(--green);
+  border-radius: var(--r-sm); padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text);
+  z-index: 300; transform: translateY(80px); opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { color: var(--green); font-size: 16px; }
+
+/* ── Mini chart ── */
+.sparkline { display: flex; align-items: flex-end; gap: 2px; height: 32px; }
+.spark-bar {
+  flex: 1; background: var(--accent); border-radius: 2px 2px 0 0;
+  opacity: 0.5; transition: opacity .15s;
+}
+.spark-bar:hover { opacity: 1; }
+
+/* ── Knowledge Base ── */
+.kb-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; background: var(--surface2);
+  border-radius: var(--r-sm); margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.kb-icon { font-size: 20px; flex-shrink: 0; }
+.kb-info { flex: 1; }
+.kb-name { font-size: 13px; font-weight: 500; }
+.kb-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.kb-delete { width: 28px; height: 28px; border-radius: 6px; border: none; background: none; color: var(--text3); cursor: pointer; transition: all .15s; font-size: 14px; }
+.kb-delete:hover { background: rgba(239,68,68,0.1); color: var(--red); }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate { animation: fadeUp .4s ease forwards; }
+.animate-d1 { animation-delay: .05s; opacity: 0; }
+.animate-d2 { animation-delay: .1s; opacity: 0; }
+.animate-d3 { animation-delay: .15s; opacity: 0; }
+.animate-d4 { animation-delay: .2s; opacity: 0; }
+
+/* ── Mobile ── */
+.hamburger {
+  display: none; background: none; border: none;
+  color: var(--text); font-size: 20px; cursor: pointer; padding: 4px;
+}
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .hamburger { display: flex; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .content { padding: 20px 16px; }
+  .topbar { padding: 14px 16px; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .bots-grid { grid-template-columns: 1fr; }
+}
+
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); z-index: 99;
+}
+.sidebar-overlay.open { display: block; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text2); margin-bottom: 20px;
+}
+.breadcrumb a { color: var(--text2); cursor: pointer; text-decoration: none; }
+.breadcrumb a:hover { color: var(--text); }
+.breadcrumb-sep { color: var(--text3); }
+.breadcrumb .current { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">Bot<span>Forge</span></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section-label">Menü</div>
+    <a class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+      <span class="icon">⬛</span> Dashboard
+    </a>
+    <a class="nav-item" onclick="showView('bots')" id="nav-bots">
+      <span class="icon">🤖</span> Meine Bots
+    </a>
+    <a class="nav-item" onclick="showView('analytics')" id="nav-analytics">
+      <span class="icon">📊</span> Analytics
+    </a>
+    <a class="nav-item" onclick="showView('conversations')" id="nav-conversations">
+      <span class="icon">💬</span> Gespräche
+    </a>
+
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">System</div>
+    <a class="nav-item" onclick="showView('settings')" id="nav-settings">
+      <span class="icon">⚙️</span> Einstellungen
+    </a>
+    <a class="nav-item" onclick="showView('team')" id="nav-team">
+      <span class="icon">👥</span> Team
+    </a>
+    <a class="nav-item" onclick="showView('billing')" id="nav-billing">
+      <span class="icon">💳</span> Billing
+    </a>
+    <a class="nav-item" onclick="showView('docs')" id="nav-docs">
+      <span class="icon">📖</span> API Docs
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-plan">✨ Pro Plan</div>
+      </div>
+      <span style="color:var(--text3);font-size:12px">⋯</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="openSidebar()">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="showModal('createBot')">+ Neuer Bot</button>
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)"></div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card animate animate-d1">
+          <div class="stat-label">Aktive Bots</div>
+          <div class="stat-value">3</div>
+          <div class="stat-change">↑ +1 diese Woche</div>
+          <div class="stat-icon">🤖</div>
+        </div>
+        <div class="stat-card animate animate-d2">
+          <div class="stat-label">Gespräche heute</div>
+          <div class="stat-value">248</div>
+          <div class="stat-change">↑ +34% vs. gestern</div>
+          <div class="stat-icon">💬</div>
+        </div>
+        <div class="stat-card animate animate-d3">
+          <div class="stat-label">Gesamt Nachrichten</div>
+          <div class="stat-value">12.4K</div>
+          <div class="stat-change">↑ +8.2% diese Woche</div>
+          <div class="stat-icon">📨</div>
+        </div>
+        <div class="stat-card animate animate-d4">
+          <div class="stat-label">Ø Zufriedenheit</div>
+          <div class="stat-value">94%</div>
+          <div class="stat-change">↑ +2% vs. letzten Monat</div>
+          <div class="stat-icon">⭐</div>
+        </div>
+      </div>
+
+      <!-- Bots -->
+      <div class="section-header">
+        <div class="section-title">Deine Bots</div>
+        <button class="btn btn-ghost btn-sm" onclick="showView('bots')">Alle anzeigen →</button>
+      </div>
+
+      <div class="bots-grid">
+        <!-- Bot 1 -->
+        <div class="bot-card animate animate-d1" onclick="showBotDetail('support')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#7c5cfc,#c084fc)">🎯</div>
+            <div class="bot-status active"><div class="bot-status-dot"></div>Aktiv</div>
+          </div>
+          <div class="bot-name">SupportBot Pro</div>
+          <div class="bot-desc">Beantwortet Kundenfragen 24/7 mit freundlicher Persönlichkeit und vollständiger Produktkenntnis.</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">142</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">3.4K</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">96%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','support')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','support')">Embed Code</button>
+          </div>
+        </div>
+
+        <!-- Bot 2 -->
+        <div class="bot-card animate animate-d2" onclick="showBotDetail('sales')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#f97316,#fbbf24)">💰</div>
+            <div class="bot-status active"><div class="bot-status-dot"></div>Aktiv</div>
+          </div>
+          <div class="bot-name">SalesBot Alpha</div>
+          <div class="bot-desc">Qualifiziert Leads und bucht automatisch Demos. Integriert mit CRM-System.</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">87</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">1.8K</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">91%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','sales')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','sales')">Embed Code</button>
+          </div>
+        </div>
+
+        <!-- Bot 3 -->
+        <div class="bot-card animate animate-d3" onclick="showBotDetail('onboarding')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#22c55e,#34d399)">🚀</div>
+            <div class="bot-status inactive"><div class="bot-status-dot"></div>Inaktiv</div>
+          </div>
+          <div class="bot-name">OnboardingBot</div>
+          <div class="bot-desc">Führt neue Nutzer durch Produktfeatures und sammelt Feedback in der Einarbeitungsphase.</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">0</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">892</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">89%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','onboarding')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','onboarding')">Embed Code</button>
+          </div>
+        </div>
+
+        <!-- Create new -->
+        <div class="create-bot-card animate animate-d4" onclick="showModal('createBot')">
+          <div class="create-icon">+</div>
+          <div style="font-size:14px;font-weight:600">Neuen Bot erstellen</div>
+          <div style="font-size:12px;text-align:center;max-width:180px">Starte mit einer Vorlage oder konfiguriere alles selbst</div>
+        </div>
+      </div>
+
+      <!-- Activity -->
+      <div class="section-header">
+        <div class="section-title">Letzte Aktivitäten</div>
+      </div>
+      <div class="activity-feed">
+        <div class="activity-header">
+          <span style="font-size:13px;font-weight:500">Live Feed</span>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green)">
+            <div style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite"></div>
+            Live
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div class="activity-text"><strong>SupportBot Pro</strong> beantwortete Frage zur Rückgabepolitik</div>
+          <div class="activity-time">gerade eben</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot info"></div>
+          <div class="activity-text"><strong>SalesBot Alpha</strong> qualifizierte neuen Lead — maria@example.com</div>
+          <div class="activity-time">vor 2 Min</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div class="activity-text"><strong>SupportBot Pro</strong> eskalierte Ticket #4821 an Support-Team</div>
+          <div class="activity-time">vor 5 Min</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot warn"></div>
+          <div class="activity-text">Knowledge Base von <strong>SalesBot Alpha</strong> wurde aktualisiert</div>
+          <div class="activity-time">vor 12 Min</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot info"></div>
+          <div class="activity-text"><strong>SalesBot Alpha</strong> buchte automatisch Demo für Kunde Jan M.</div>
+          <div class="activity-time">vor 18 Min</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div class="activity-text"><strong>SupportBot Pro</strong> erreichte 3.400 Gespräche Meilenstein 🎉</div>
+          <div class="activity-time">vor 1 Std</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BOTS VIEW ── -->
+    <div class="view" id="view-bots">
+      <div class="section-header" style="margin-bottom:20px">
+        <div>
+          <div class="section-title">Alle Bots</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">3 Bots aktiv · 1 Bot inaktiv</div>
+        </div>
+        <button class="btn btn-primary" onclick="showModal('createBot')">+ Neuer Bot</button>
+      </div>
+      <div class="bots-grid">
+        <div class="bot-card" onclick="showBotDetail('support')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#7c5cfc,#c084fc)">🎯</div>
+            <div class="bot-status active"><div class="bot-status-dot"></div>Aktiv</div>
+          </div>
+          <div class="bot-name">SupportBot Pro</div>
+          <div class="bot-desc">Kundensupport · 24/7 verfügbar</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">142</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">3.4K</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">96%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','support')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','support')">Embed Code</button>
+          </div>
+        </div>
+        <div class="bot-card" onclick="showBotDetail('sales')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#f97316,#fbbf24)">💰</div>
+            <div class="bot-status active"><div class="bot-status-dot"></div>Aktiv</div>
+          </div>
+          <div class="bot-name">SalesBot Alpha</div>
+          <div class="bot-desc">Lead-Qualifizierung · CRM-Integration</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">87</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">1.8K</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">91%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','sales')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','sales')">Embed Code</button>
+          </div>
+        </div>
+        <div class="bot-card" onclick="showBotDetail('onboarding')">
+          <div class="bot-card-header">
+            <div class="bot-avatar" style="background:linear-gradient(135deg,#22c55e,#34d399)">🚀</div>
+            <div class="bot-status inactive"><div class="bot-status-dot"></div>Inaktiv</div>
+          </div>
+          <div class="bot-name">OnboardingBot</div>
+          <div class="bot-desc">User Onboarding · Feedback-Sammlung</div>
+          <div class="bot-stats">
+            <div class="bot-stat"><div class="bot-stat-value">0</div><div class="bot-stat-label">Heute</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">892</div><div class="bot-stat-label">Gesamt</div></div>
+            <div class="bot-stat"><div class="bot-stat-value">89%</div><div class="bot-stat-label">Zufrieden</div></div>
+          </div>
+          <div class="bot-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showModal('editBot','onboarding')">Bearbeiten</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showModal('embed','onboarding')">Embed Code</button>
+          </div>
+        </div>
+        <div class="create-bot-card" onclick="showModal('createBot')">
+          <div class="create-icon">+</div>
+          <div style="font-size:14px;font-weight:600">Neuen Bot erstellen</div>
+          <div style="font-size:12px;text-align:center;max-width:180px">Vorlage wählen oder von Grund auf neu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BOT DETAIL VIEW ── -->
+    <div class="view" id="view-botdetail">
+      <div class="breadcrumb">
+        <a onclick="showView('bots')">Bots</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="current" id="detailBotName">SupportBot Pro</span>
+      </div>
+
+      <div class="bot-detail-header">
+        <div class="bot-detail-avatar" id="detailAvatar" style="background:linear-gradient(135deg,#7c5cfc,#c084fc)">🎯</div>
+        <div class="bot-detail-info">
+          <h1 id="detailTitle">SupportBot Pro</h1>
+          <p id="detailDesc">Kundensupport · GPT-4o · Aktiv seit 14. Feb 2025</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="showModal('embed',currentBot)">Embed Code</button>
+          <button class="btn btn-primary btn-sm" onclick="showModal('editBot',currentBot)">✏️ Bearbeiten</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <div class="detail-card-title">📈 Performance heute</div>
+          <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);gap:10px">
+            <div class="stat-card" style="padding:14px">
+              <div class="stat-label">Gespräche</div>
+              <div class="stat-value" style="font-size:22px" id="detailConvToday">142</div>
+            </div>
+            <div class="stat-card" style="padding:14px">
+              <div class="stat-label">Zufriedenheit</div>
+              <div class="stat-value" style="font-size:22px" id="detailSat">96%</div>
+            </div>
+            <div class="stat-card" style="padding:14px">
+              <div class="stat-label">Ø Antwortzeit</div>
+              <div class="stat-value" style="font-size:22px">1.2s</div>
+            </div>
+            <div class="stat-card" style="padding:14px">
+              <div class="stat-label">Eskalationen</div>
+              <div class="stat-value" style="font-size:22px">3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-card-title">💬 Chat Vorschau</div>
+          <div class="chat-preview" style="border:none">
+            <div class="chat-messages" id="chatPreviewMessages">
+              <div class="chat-msg bot" id="botGreeting">Hallo! Ich bin SupportBot Pro. Wie kann ich dir helfen? 😊</div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" placeholder="Nachricht eingeben..." onkeydown="if(event.key==='Enter')sendPreviewMsg()">
+              <button class="chat-send" onclick="sendPreviewMsg()">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card" style="margin-bottom:16px">
+        <div class="detail-card-title">📚 Knowledge Base</div>
+        <div id="kbList">
+          <div class="kb-item">
+            <div class="kb-icon">📄</div>
+            <div class="kb-info"><div class="kb-name">Produkt FAQ v3.2</div><div class="kb-meta">247 KB · aktualisiert vor 2 Tagen · Version 3</div></div>
+            <button class="kb-delete">🗑</button>
+          </div>
+          <div class="kb-item">
+            <div class="kb-icon">📋</div>
+            <div class="kb-info"><div class="kb-name">Rückgabepolitik 2025</div><div class="kb-meta">84 KB · aktualisiert vor 1 Woche · Version 1</div></div>
+            <button class="kb-delete">🗑</button>
+          </div>
+          <div class="kb-item">
+            <div class="kb-icon">🌐</div>
+            <div class="kb-info"><div class="kb-name">Website-Crawl (example.com)</div><div class="kb-meta">1.2 MB · aktualisiert heute · Live-Sync</div></div>
+            <button class="kb-delete">🗑</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="showModal('editBot',currentBot)">+ Dokument hinzufügen</button>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-card-title">🔥 Top Fragen diese Woche</div>
+        <div id="topQuestions" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS VIEW ── -->
+    <div class="view" id="view-analytics">
+      <div class="section-title" style="margin-bottom:20px">Analytics</div>
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-label">Gespräche (7 Tage)</div><div class="stat-value">1,482</div><div class="stat-change">↑ +22%</div></div>
+        <div class="stat-card"><div class="stat-label">Nachrichten (7 Tage)</div><div class="stat-value">8.9K</div><div class="stat-change">↑ +18%</div></div>
+        <div class="stat-card"><div class="stat-label">Neue Nutzer</div><div class="stat-value">634</div><div class="stat-change">↑ +41%</div></div>
+        <div class="stat-card"><div class="stat-label">Eskalationsrate</div><div class="stat-value">4.2%</div><div class="stat-change down">↓ -1.1%</div></div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">📊 Gespräche pro Tag (letzte 7 Tage)</div>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:12px">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.6;min-height:20px" data-h="60"></div>
+            <div style="font-size:10px;color:var(--text3)">Mo</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.7;min-height:35px"></div>
+            <div style="font-size:10px;color:var(--text3)">Di</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.8;min-height:55px"></div>
+            <div style="font-size:10px;color:var(--text3)">Mi</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.6;min-height:28px"></div>
+            <div style="font-size:10px;color:var(--text3)">Do</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.9;min-height:65px"></div>
+            <div style="font-size:10px;color:var(--text3)">Fr</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.5;min-height:18px"></div>
+            <div style="font-size:10px;color:var(--text3)">Sa</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="flex:1;width:100%;background:var(--accent2);border-radius:4px 4px 0 0;min-height:72px"></div>
+            <div style="font-size:10px;color:var(--text3)">So</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONVERSATIONS VIEW ── -->
+    <div class="view" id="view-conversations">
+      <div class="section-title" style="margin-bottom:20px">Gespräche</div>
+      <div class="activity-feed">
+        <div class="activity-header">
+          <span style="font-size:13px;font-weight:500">Alle Gespräche</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm">Filter</button>
+            <button class="btn btn-ghost btn-sm">Export</button>
+          </div>
+        </div>
+        <div class="activity-item" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;width:100%">
+            <div style="font-size:11px;color:var(--accent2);font-weight:600">SupportBot Pro</div>
+            <div class="tag">Rückgabe</div>
+            <div style="margin-left:auto;font-size:11px;color:var(--text3)">vor 2 Min</div>
+          </div>
+          <div style="font-size:13px;color:var(--text2)">Nutzer fragte nach Rückgabemöglichkeiten für Bestellung #8821...</div>
+        </div>
+        <div class="activity-item" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;width:100%">
+            <div style="font-size:11px;color:var(--orange);font-weight:600">SalesBot Alpha</div>
+            <div class="tag">Lead</div>
+            <div style="margin-left:auto;font-size:11px;color:var(--text3)">vor 5 Min</div>
+          </div>
+          <div style="font-size:13px;color:var(--text2)">maria@startup.com interessiert an Enterprise-Plan, Demo gebucht...</div>
+        </div>
+        <div class="activity-item" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;width:100%">
+            <div style="font-size:11px;color:var(--accent2);font-weight:600">SupportBot Pro</div>
+            <div class="tag">Technisch</div>
+            <div style="margin-left:auto;font-size:11px;color:var(--text3)">vor 12 Min</div>
+          </div>
+          <div style="font-size:13px;color:var(--text2)">Technisches Problem mit Login gemeldet, an IT eskaliert...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS VIEW ── -->
+    <div class="view" id="view-settings">
+      <div class="section-title" style="margin-bottom:20px">Einstellungen</div>
+      <div class="detail-card" style="margin-bottom:16px">
+        <div class="detail-card-title">🔑 API-Konfiguration</div>
+        <div class="form-group" style="margin-top:12px">
+          <label class="form-label">OpenAI API Key</label>
+          <input type="password" class="form-input" value="sk-••••••••••••••••••••••••••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Standard Modell</label>
+          <select class="form-select">
+            <option>GPT-4o (Empfohlen)</option>
+            <option>GPT-4o Mini (Schnell & günstig)</option>
+            <option>GPT-4 Turbo</option>
+            <option>Claude Sonnet 4.6</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('API-Einstellungen gespeichert ✓')">Speichern</button>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">🔔 Benachrichtigungen</div>
+        <div style="margin-top:8px">
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-label">E-Mail bei Eskalation</div><div class="toggle-desc">Benachrichtigung wenn Bot an Mensch eskaliert</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-label">Wöchentlicher Report</div><div class="toggle-desc">Zusammenfassung der Bot-Performance</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-label">Slack-Integration</div><div class="toggle-desc">Live-Benachrichtigungen in Slack</div></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TEAM VIEW ── -->
+    <div class="view" id="view-team">
+      <div class="section-header" style="margin-bottom:20px">
+        <div class="section-title">Team & Rollen</div>
+        <button class="btn btn-primary btn-sm">+ Einladen</button>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">👥 Mitglieder</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div class="avatar">A</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Admin User</div><div style="font-size:11px;color:var(--text3)">admin@company.com</div></div>
+            <div class="tag" style="background:rgba(124,92,252,0.15);color:var(--accent2)">Super Admin</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div class="avatar" style="background:linear-gradient(135deg,#f97316,#fbbf24)">M</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Maria Schmidt</div><div style="font-size:11px;color:var(--text3)">maria@company.com</div></div>
+            <div class="tag">Manager</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 0">
+            <div class="avatar" style="background:linear-gradient(135deg,#22c55e,#34d399)">T</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Tom Müller</div><div style="font-size:11px;color:var(--text3)">tom@company.com</div></div>
+            <div class="tag">Viewer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BILLING VIEW ── -->
+    <div class="view" id="view-billing">
+      <div class="section-title" style="margin-bottom:20px">Billing</div>
+      <div class="detail-card" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-family:var(--font-display);font-size:18px;font-weight:700">Pro Plan</div>
+            <div style="font-size:13px;color:var(--text2);margin-top:4px">€49 / Monat · Nächste Zahlung 12. Apr 2026</div>
+          </div>
+          <button class="btn btn-ghost btn-sm">Upgrade</button>
+        </div>
+        <div style="margin-top:16px;background:var(--surface2);border-radius:var(--r-sm);padding:14px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Nutzung diesen Monat</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden">
+              <div style="width:62%;height:100%;background:var(--accent);border-radius:3px"></div>
+            </div>
+            <span style="font-size:12px;color:var(--text2)">6,200 / 10,000 Nachrichten</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DOCS VIEW ── -->
+    <div class="view" id="view-docs">
+      <div class="section-title" style="margin-bottom:20px">API Dokumentation</div>
+      <div class="detail-card">
+        <div class="detail-card-title">🔌 REST API</div>
+        <div style="margin-top:12px;font-size:13px;color:var(--text2);line-height:1.7">
+          Integriere deine Bots in jede Anwendung via REST API. Alle Endpoints benötigen einen Bearer Token.
+        </div>
+        <div class="code-block" style="margin-top:12px">POST https://api.botforge.io/v1/chat<br>Authorization: Bearer YOUR_API_KEY<br><br>{<br>  "bot_id": "bot_abc123",<br>  "message": "Wie kann ich helfen?",<br>  "session_id": "user_xyz"<br>}</div>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('API Key kopiert ✓')">API Key kopieren</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- Create Bot Modal -->
+<div class="modal-overlay" id="modal-createBot">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✨ Neuen Bot erstellen</div>
+      <button class="modal-close" onclick="closeModal('createBot')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Vorlage wählen</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="bot-card" id="tmpl-support" style="padding:14px;text-align:center;cursor:pointer" onclick="selectTemplate('support')">
+            <div style="font-size:28px;margin-bottom:6px">🎯</div>
+            <div style="font-size:12px;font-weight:600">Support</div>
+            <div style="font-size:10px;color:var(--text3)">Kundendienst</div>
+          </div>
+          <div class="bot-card" id="tmpl-sales" style="padding:14px;text-align:center;cursor:pointer" onclick="selectTemplate('sales')">
+            <div style="font-size:28px;margin-bottom:6px">💰</div>
+            <div style="font-size:12px;font-weight:600">Sales</div>
+            <div style="font-size:10px;color:var(--text3)">Lead-Gen</div>
+          </div>
+          <div class="bot-card" id="tmpl-custom" style="padding:14px;text-align:center;cursor:pointer" onclick="selectTemplate('custom')">
+            <div style="font-size:28px;margin-bottom:6px">⚙️</div>
+            <div style="font-size:12px;font-weight:600">Custom</div>
+            <div style="font-size:10px;color:var(--text3)">Von Grund auf</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Bot Name *</label>
+          <input type="text" class="form-input" id="newBotName" placeholder="z.B. MeinSupportBot">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Avatar Emoji</label>
+          <input type="text" class="form-input" id="newBotEmoji" placeholder="🤖" style="font-size:18px">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Kurzbeschreibung</label>
+        <input type="text" class="form-input" id="newBotDesc" placeholder="Wofür ist dieser Bot?">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Persönlichkeit / System-Prompt</label>
+        <textarea class="form-textarea" id="newBotPersonality" rows="4" placeholder="Du bist ein freundlicher Support-Assistent für [Firma]. Du beantwortest Fragen zu Produkten, Preisen und Retouren..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">KI Modell</label>
+        <select class="form-select" id="newBotModel">
+          <option value="gpt-4o">GPT-4o (Empfohlen)</option>
+          <option value="gpt-4o-mini">GPT-4o Mini (Schnell)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+          <option value="claude-sonnet">Claude Sonnet 4.6</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+        <button class="btn btn-ghost" onclick="closeModal('createBot')">Abbrechen</button>
+        <button class="btn btn-primary" onclick="createBot()">Bot erstellen →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Bot Modal -->
+<div class="modal-overlay" id="modal-editBot">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Bot bearbeiten</div>
+      <button class="modal-close" onclick="closeModal('editBot')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'tab-general')">Allgemein</button>
+        <button class="tab" onclick="switchTab(this,'tab-personality')">Persönlichkeit</button>
+        <button class="tab" onclick="switchTab(this,'tab-knowledge')">Knowledge Base</button>
+        <button class="tab" onclick="switchTab(this,'tab-functions')">Funktionen</button>
+      </div>
+
+      <!-- General Tab -->
+      <div id="tab-general">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Bot Name</label>
+            <input type="text" class="form-input" id="editBotName" value="SupportBot Pro">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avatar Emoji</label>
+            <input type="text" class="form-input" id="editBotEmoji" value="🎯" style="font-size:18px">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Beschreibung</label>
+          <input type="text" class="form-input" id="editBotDesc" value="Beantwortet Kundenfragen 24/7">
+        </div>
+        <div class="form-group">
+          <label class="form-label">KI Modell</label>
+          <select class="form-select">
+            <option selected>GPT-4o</option>
+            <option>GPT-4o Mini</option>
+            <option>GPT-4 Turbo</option>
+            <option>Claude Sonnet 4.6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sprache</label>
+          <select class="form-select">
+            <option>Deutsch</option>
+            <option>Englisch</option>
+            <option>Automatisch erkennen</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Primärfarbe</label>
+            <input type="color" class="form-input" value="#7c5cfc" style="height:38px;cursor:pointer">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select">
+              <option>Aktiv</option>
+              <option>Inaktiv</option>
+              <option>Wartungsmodus</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personality Tab -->
+      <div id="tab-personality" style="display:none">
+        <div class="form-group">
+          <label class="form-label">System Prompt</label>
+          <textarea class="form-textarea" rows="5">Du bist SupportBot Pro, ein freundlicher und kompetenter Kundenservice-Assistent. Du beantwortest Fragen präzise, hilfsbereit und professionell. Wenn du eine Frage nicht beantworten kannst, leitest du den Nutzer freundlich an einen menschlichen Mitarbeiter weiter.</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ton / Stil</label>
+          <select class="form-select">
+            <option>Freundlich & professionell</option>
+            <option>Formell</option>
+            <option>Locker & jugendlich</option>
+            <option>Technisch & präzise</option>
+            <option>Empathisch & fürsorglich</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Begrüßungsnachricht</label>
+          <input type="text" class="form-input" value="Hallo! Ich bin SupportBot Pro. Wie kann ich dir helfen? 😊">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fallback-Nachricht (bei Unklarheit)</label>
+          <input type="text" class="form-input" value="Das kann ich leider nicht beantworten. Darf ich dich mit unserem Team verbinden?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maximale Antwortlänge</label>
+          <select class="form-select">
+            <option>Kurz (1-2 Sätze)</option>
+            <option selected>Mittel (3-5 Sätze)</option>
+            <option>Ausführlich (ganzer Absatz)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Knowledge Base Tab -->
+      <div id="tab-knowledge" style="display:none">
+        <div style="margin-bottom:14px">
+          <div class="kb-item">
+            <div class="kb-icon">📄</div>
+            <div class="kb-info"><div class="kb-name">Produkt FAQ v3.2</div><div class="kb-meta">247 KB · Version 3 · 12. März 2026</div></div>
+            <button class="kb-delete" onclick="showToast('Dokument gelöscht')">🗑</button>
+          </div>
+          <div class="kb-item">
+            <div class="kb-icon">📋</div>
+            <div class="kb-info"><div class="kb-name">Rückgabepolitik 2025</div><div class="kb-meta">84 KB · Version 1 · 5. März 2026</div></div>
+            <button class="kb-delete" onclick="showToast('Dokument gelöscht')">🗑</button>
+          </div>
+        </div>
+        <div style="border:1.5px dashed var(--border);border-radius:var(--r-sm);padding:20px;text-align:center;cursor:pointer;color:var(--text3);transition:.15s" onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px;margin-bottom:6px">📎</div>
+          <div style="font-size:13px;font-weight:500">Dokument hochladen</div>
+          <div style="font-size:11px;margin-top:3px">PDF, TXT, DOCX, MD · max. 10 MB</div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="form-label">Oder URL crawlen</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" class="form-input" placeholder="https://example.com/faq">
+            <button class="btn btn-primary btn-sm" onclick="showToast('Website wird gecrawlt...')">Crawl</button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="form-label">Direkteingabe (Text)</label>
+          <textarea class="form-textarea" rows="3" placeholder="Füge Texte direkt hier ein..."></textarea>
+        </div>
+      </div>
+
+      <!-- Functions Tab -->
+      <div id="tab-functions" style="display:none">
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">🔄 Eskalation zu Mensch</div><div class="toggle-desc">Übergibt an Support-Mitarbeiter bei Bedarf</div></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">📧 E-Mail sammeln</div><div class="toggle-desc">Fragt nach E-Mail-Adresse für Follow-up</div></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">📅 Kalender-Buchung</div><div class="toggle-desc">Bucht automatisch Termine via Calendly</div></div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">🔍 Produkt-Suche</div><div class="toggle-desc">Sucht in Produktkatalog (API erforderlich)</div></div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">📊 Feedback sammeln</div><div class="toggle-desc">Bewertet Zufriedenheit am Ende jedes Chats</div></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">🌐 Web-Suche</div><div class="toggle-desc">Sucht live im Internet für aktuelle Infos</div></div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:8px">💡 Automatisierungsvorschläge</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7">
+            • Trigger: Wenn Nutzer "Preis" fragt → Zeige Preisliste<br>
+            • Trigger: Wenn Nutzer frustiert wirkt → Eskaliere sofort<br>
+            • Trigger: Abends ab 18 Uhr → Aktiviere Auto-Antwort "Wir sind morgen wieder da"<br>
+            • Integration: Shopify Order-Status direkt im Chat anzeigen
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="showToast('Bot wurde gelöscht');closeModal('editBot')">🗑 Bot löschen</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="closeModal('editBot')">Abbrechen</button>
+          <button class="btn btn-primary" onclick="saveBot()">Änderungen speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Embed Code Modal -->
+<div class="modal-overlay" id="modal-embed">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">🔌 Embed Code</div>
+      <button class="modal-close" onclick="closeModal('embed')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">
+        Füge diesen Code in den <code style="background:var(--surface2);padding:2px 6px;border-radius:4px">&lt;body&gt;</code> deiner Website ein, um den Chatbot einzubinden:
+      </div>
+
+      <div class="code-block" id="embedCode">
+&lt;!-- BotForge Widget --&gt;
+&lt;script&gt;
+  window.BotForgeConfig = {
+    botId: "bot_support_abc123",
+    primaryColor: "#7c5cfc",
+    position: "bottom-right",
+    greeting: "Hallo! Wie kann ich helfen? 👋"
+  };
+&lt;/script&gt;
+&lt;script async 
+  src="https://cdn.botforge.io/widget.js"&gt;
+&lt;/script&gt;</div>
+      <button class="btn btn-primary btn-sm" onclick="copyEmbed()">📋 Code kopieren</button>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Widget Optionen</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Position</label>
+            <select class="form-select" onchange="updateEmbed()">
+              <option>bottom-right</option>
+              <option>bottom-left</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Primärfarbe</label>
+            <input type="color" class="form-input" value="#7c5cfc" style="height:38px" onchange="updateEmbed()">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding:12px;background:var(--accent-glow);border:1px solid var(--accent);border-radius:var(--r-sm)">
+        <div style="font-size:12px;color:var(--accent2)">
+          ✅ Bot ist aktiv · ~200ms Ladezeit · DSGVO-konform · SSL verschlüsselt
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toastMsg">Gespeichert!</span>
+</div>
+
+<style>
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:.3; }
+}
+</style>
+
+<script>
+// ── State ──
+let currentBot = 'support';
+
+const bots = {
+  support: {
+    name: 'SupportBot Pro', emoji: '🎯',
+    gradient: 'linear-gradient(135deg,#7c5cfc,#c084fc)',
+    desc: 'Kundensupport · GPT-4o · Aktiv seit 14. Feb 2025',
+    convToday: 142, sat: '96%',
+    greeting: 'Hallo! Ich bin SupportBot Pro. Wie kann ich ich dir helfen? 😊',
+    topQ: ['Wie kann ich zurückgeben?','Was kostet der Pro-Plan?','Wie erreiche ich den Support?','Wo ist meine Bestellung?']
+  },
+  sales: {
+    name: 'SalesBot Alpha', emoji: '💰',
+    gradient: 'linear-gradient(135deg,#f97316,#fbbf24)',
+    desc: 'Lead-Qualifizierung · GPT-4o · Aktiv seit 1. Jan 2025',
+    convToday: 87, sat: '91%',
+    greeting: 'Hey! Ich helfe dir, das beste Angebot zu finden. Was suchst du? 🚀',
+    topQ: ['Was kostet Enterprise?','Gibt es eine kostenlose Version?','Wie buche ich eine Demo?','Welche Integrationen gibt es?']
+  },
+  onboarding: {
+    name: 'OnboardingBot', emoji: '🚀',
+    gradient: 'linear-gradient(135deg,#22c55e,#34d399)',
+    desc: 'User Onboarding · GPT-4o Mini · Inaktiv',
+    convToday: 0, sat: '89%',
+    greeting: 'Willkommen! Ich führe dich durch alle Features. Bereit? 🎯',
+    topQ: ['Wie füge ich ein Team-Mitglied hinzu?','Wo finde ich die API?','Wie ändere ich mein Passwort?']
+  }
+};
+
+// ── Navigation ──
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const titles = {
+    dashboard: 'Dashboard', bots: 'Meine Bots', analytics: 'Analytics',
+    conversations: 'Gespräche', settings: 'Einstellungen', team: 'Team',
+    billing: 'Billing', docs: 'API Docs', botdetail: ''
+  };
+
+  const view = document.getElementById('view-' + id);
+  if (view) view.classList.add('active');
+  document.getElementById('topbarTitle').textContent = titles[id] || '';
+
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+
+  closeSidebar();
+}
+
+function showBotDetail(botId) {
+  currentBot = botId;
+  const bot = bots[botId];
+  if (!bot) return;
+
+  document.getElementById('detailBotName').textContent = bot.name;
+  document.getElementById('detailTitle').textContent = bot.name;
+  document.getElementById('detailDesc').textContent = bot.desc;
+  document.getElementById('detailAvatar').textContent = bot.emoji;
+  document.getElementById('detailAvatar').style.background = bot.gradient;
+  document.getElementById('detailConvToday').textContent = bot.convToday;
+  document.getElementById('detailSat').textContent = bot.sat;
+  document.getElementById('topbarTitle').textContent = bot.name;
+  document.getElementById('botGreeting').textContent = bot.greeting;
+
+  // Clear chat
+  const msgs = document.getElementById('chatPreviewMessages');
+  msgs.innerHTML = '<div class="chat-msg bot">' + bot.greeting + '</div>';
+
+  // Top questions
+  const tq = document.getElementById('topQuestions');
+  tq.innerHTML = bot.topQ.map((q,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--text3);font-family:var(--font-display);font-weight:700;width:16px">${i+1}</div>
+      <div style="flex:1;font-size:13px">${q}</div>
+      <div style="font-size:11px;color:var(--text3)">${Math.floor(Math.random()*80+20)} mal</div>
+    </div>`).join('');
+
+  showView('botdetail');
+}
+
+// ── Chat Preview ──
+async function sendPreviewMsg() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  const msgs = document.getElementById('chatPreviewMessages');
+  msgs.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+
+  const typing = document.createElement('div');
+  typing.className = 'chat-msg bot';
+  typing.style.opacity = '0.5';
+  typing.innerHTML = '● ● ●';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // Simulated response
+  const responses = {
+    'preis': 'Unsere Pläne starten ab €29/Monat. Soll ich dir eine detaillierte Übersicht zeigen?',
+    'rückgabe': 'Du kannst Produkte innerhalb von 30 Tagen zurückgeben. Soll ich dir den Prozess erklären?',
+    'support': 'Unser Support-Team ist täglich von 9-17 Uhr erreichbar. Ich kann dir auch sofort helfen!',
+    'demo': 'Gerne buche ich eine Demo für dich! Wann passt es dir diese Woche?',
+  };
+
+  await new Promise(r => setTimeout(r, 800));
+  const found = Object.entries(responses).find(([k]) => msg.toLowerCase().includes(k));
+  const reply = found ? found[1] : 'Danke für deine Frage! Ich schaue das für dich nach und antworte gleich.';
+  typing.style.opacity = '1';
+  typing.textContent = reply;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── Modals ──
+function showModal(id, botId) {
+  if (botId) currentBot = botId;
+  if (id === 'editBot' && botId) {
+    const bot = bots[botId];
+    if (bot) {
+      document.getElementById('editBotName').value = bot.name;
+      document.getElementById('editBotEmoji').value = bot.emoji;
+    }
+  }
+  document.getElementById('modal-' + id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('open');
+    }
+  });
+});
+
+// ── Tabs ──
+function switchTab(btn, tabId) {
+  btn.closest('.modal-body').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab-general','tab-personality','tab-knowledge','tab-functions'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === tabId ? 'block' : 'none';
+  });
+}
+
+// ── Bot Actions ──
+function createBot() {
+  const name = document.getElementById('newBotName').value.trim();
+  if (!name) { showToast('Bitte gib einen Bot-Namen ein'); return; }
+  closeModal('createBot');
+  showToast('✅ ' + name + ' wurde erstellt!');
+  setTimeout(() => showView('bots'), 300);
+}
+
+function saveBot() {
+  const name = document.getElementById('editBotName').value;
+  if (bots[currentBot]) bots[currentBot].name = name;
+  closeModal('editBot');
+  showToast('✅ ' + name + ' gespeichert!');
+}
+
+function selectTemplate(type) {
+  document.querySelectorAll('[id^="tmpl-"]').forEach(el => el.style.borderColor = 'var(--border)');
+  document.getElementById('tmpl-' + type).style.borderColor = 'var(--accent)';
+  const templates = {
+    support: { name: 'MeinSupportBot', emoji: '🎯', prompt: 'Du bist ein freundlicher Kundendienst-Assistent. Du hilfst Kunden bei Fragen zu Produkten, Bestellungen und Rückgaben.' },
+    sales: { name: 'MeinSalesBot', emoji: '💰', prompt: 'Du bist ein Sales-Assistent. Du qualifizierst Leads und buchst Demos für das Sales-Team.' },
+    custom: { name: '', emoji: '🤖', prompt: '' }
+  };
+  const t = templates[type];
+  document.getElementById('newBotName').value = t.name;
+  document.getElementById('newBotEmoji').value = t.emoji;
+  document.getElementById('newBotPersonality').value = t.prompt;
+}
+
+// ── Embed ──
+function copyEmbed() {
+  const code = document.getElementById('embedCode').textContent;
+  navigator.clipboard.writeText(code).then(() => showToast('✅ Code kopiert!'));
+}
+
+function updateEmbed() { showToast('Embed-Code aktualisiert'); }
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Sidebar Mobile ──
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
